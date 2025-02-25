@@ -11,6 +11,7 @@ This fork builds the exporter for the SuegoFaults Minecraft server (https://sueg
 - `CompressionHandler` with `GzipCompression` in place of `GzipHandler`, which Jetty 12.1 marks for removal.
 - `paper-api.version` 1.20.4 -> 26.4, Java release 17 -> 25, Kotlin 2.1.10 -> 2.5.0. SuegoFaults runs Paper 26.x on Java 25, and the build then finds API changes. The jar needs Java 25. Villager types and professions are registry values in 26.3, so the tests get empty registries from `EmptyRegistryAccess`.
 - Upstream PR #319, cherry-picked: the tick duration metrics report NaN before the first tick, not `/ by zero` (upstream issue #310).
+- Upstream PR #292, cherry-picked: environment variables and system properties can set the host and the port. Upstream merged it after the 3.1.2 tag.
 - Player names come from the user cache, and each name is read once. For an offline player, `getName()` reads the player data file on the main thread, and a scrape then stalls the server (upstream issue #314).
 - The stats of an offline player come from the player's stats file, and the file is read again when it changes. Before, all files were read once, so stats did not change after logout until a restart (upstream issue #248).
 - The stats files of offline players come from `<world>/players/stats`, where Minecraft 26.1 and later keep them, with `<world>/stats` as the fallback. Before, `mc_player_statistic` had no values for offline players on 26.x.
