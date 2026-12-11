@@ -1,150 +1,126 @@
-[![](https://img.shields.io/github/v/release/sladkoff/minecraft-prometheus-exporter?style=flat-square)](https://github.com/sladkoff/minecraft-prometheus-exporter/releases/latest)
-[![](https://img.shields.io/github/issues-raw/sladkoff/minecraft-prometheus-exporter?style=flat-square)](https://github.com/sladkoff/minecraft-prometheus-exporter/issues)
-[![](https://img.shields.io/github/license/sladkoff/minecraft-prometheus-exporter?style=flat-square)](https://github.com/sladkoff/minecraft-prometheus-exporter/blob/master/LICENSE.md)
-[![](https://img.shields.io/badge/donate-Buy%20me%20a%20coffee-orange.svg?style=flat-square)](https://www.buymeacoffee.com/sldk)
-[![](https://img.shields.io/discord/695717895451181156?color=%20%237289da&label=discord&style=flat-square)](https://discordapp.com/invite/Bh2M2tM)
-[![](https://img.shields.io/gitter/room/sladkoff/minecraft-prometheus-exporter?style=flat-square)](https://gitter.im/minecraft-prometheus-exporter/community)
-
+[![](https://img.shields.io/github/v/release/Staticpast/minecraft-prometheus-exporter?style=flat-square)](https://github.com/Staticpast/minecraft-prometheus-exporter/releases/latest)
+[![](https://img.shields.io/github/actions/workflow/status/Staticpast/minecraft-prometheus-exporter/test.yml?branch=staticpast&style=flat-square)](https://github.com/Staticpast/minecraft-prometheus-exporter/actions/workflows/test.yml)
+[![](https://img.shields.io/github/license/Staticpast/minecraft-prometheus-exporter?style=flat-square)](LICENSE.md)
 
 # Minecraft Prometheus Exporter
 
-A **Bukkit plugin** to exports Minecraft server metrics to Prometheus.
+A Paper plugin that exports Minecraft server metrics to Prometheus. It also runs on Folia.
 
-Built for Paper, Spigot, Bukkit, Folia (experimental) and other forks.
+This is the Staticpast build of the exporter. Staticpast maintains it for current Minecraft and Java versions, and it runs on the [SuegoFaults](https://github.com/Staticpast/SuegoFaults) servers. It started as a fork of [sladkoff/minecraft-prometheus-exporter](https://github.com/sladkoff/minecraft-prometheus-exporter), which has had no release since 3.1.2 (February 2025). [STATICPAST.md](STATICPAST.md) lists each change from upstream.
 
-If you're running multiple Minecraft servers behind a BungeeCord proxy, you might also be interested in [Bungeecord Prometheus Exporter](https://github.com/weihao/bungeecord-prometheus-exporter) for additional metrics!
+What this build gives you:
 
-## Quick Start
+- Paper 26.x on Java 25.
+- All metrics on Folia.
+- Player names and statistics without file reads on the main thread.
+- Statistics of offline players that stay current after a logout.
+- The current Prometheus Java client (client_java 1.x) and Jetty 12.1, with no known advisories.
+- One metric that fails does not fail the scrape.
 
-Copy the prometheus-exporter.jar into your Bukkit plugins directory and start your Minecraft server.
+## Quick start
 
-After startup, the Prometheus metrics endpoint should be available at ``localhost:9940/metrics`` (assuming localhost is the server hostname).
+1. Download `minecraft-prometheus-exporter-<version>-staticpast.jar` from the [latest release](https://github.com/Staticpast/minecraft-prometheus-exporter/releases/latest).
+2. Put the JAR in the `plugins` folder of the server.
+3. Start the server.
 
-The metrics port can be customized in the plugin's config.yml (a default config will be created after the first use).
+The metrics are at `http://localhost:9940/metrics`. The health check is at `http://localhost:9940/health`.
 
-## Feature Overview
+The first start writes `plugins/PrometheusExporter/config.yml`. Change the host, the port and the metrics there.
 
-### Prometheus Exporter
+## Requirements
 
-The plugin exports a variety of metrics about your Minecraft server to Prometheus. These metrics can be used to monitor the health and performance of your server.
+| Build                          | Server                  | Java |
+|--------------------------------|-------------------------|------|
+| `3.1.2-staticpast.2` and later | Paper or Folia 26.3     | 25   |
+| Upstream 3.x                   | Bukkit 1.17.1 and later | 17   |
 
-The metrics are exposed at ``localhost:9940/metrics`` by default. See the rest of the README for more information on how to configure Prometheus to scrape these metrics.
+The first line of each release note gives the newest Minecraft version that the release is tested with, as `Minecraft up to: <version>`.
 
-### Custom Health Checks
+This build uses the Paper API. It does not run on Spigot or Bukkit.
 
-The plugin can be configured to perform custom health checks on your server. These checks can be used to monitor the health of your server and alert you if something goes wrong.
-
-The aggregated health checks are exposed at ``localhost:9940/health`` by default.
-
-See [Health Checks](#health-checks) for more information on how to build your own health checks in your plugins.
-
-## Installation & Configuration
-
-### Plugin config
-
-The default configuration file will be created after the first use of the plugin.
+## Configuration
 
 ```yml
-# Note that the HTTP server binds to localhost by default.
-# If your Prometheus runs on another host or inside a Kubernetes cluster
-# set this to any reachable IP or 0.0.0.0 to listen on all interfaces.
+# The HTTP server binds to localhost by default.
+# If Prometheus runs on another host or in a container,
+# set this to a reachable address, or to 0.0.0.0 for all interfaces.
 host: localhost
-# The port can be changed in case it conflicts with any other application.
+# Change the port if another program uses it.
 port: 9940
-# Metrics can be enabled individually. Metrics which are disabled
-# by default may have a performance impact on your server.
-# See the rest of the README for more information.
+# Enable or disable each metric. A metric that is off by default
+# can have a cost on a large server.
 enable_metrics:
-  jvm_threads: true
-  jvm_gc: true
-  players_total: true
-  whitelisted_players: true
   entities_total: true
-  living_entities_total: true
+  villagers_total: true
   loaded_chunks_total: true
   jvm_memory: true
   players_online_total: true
+  players_total: true
+  whitelisted_players: false
   tps: true
-  tick_duration_average: true
+  world_size: true
+  jvm_threads: true
+  jvm_gc: true
   tick_duration_median: true
+  tick_duration_average: true
   tick_duration_min: false
   tick_duration_max: true
   player_online: false
   player_statistic: false
 ```
 
-### Prometheus config
+## Prometheus
 
-Add the following job to the ``scrape_configs`` section of your Prometheus configuration:
-
-#### Single server
+Add a job to `scrape_configs`. Use a label to tell servers apart:
 
 ```yml
-- job_name: 'minecraft'
+- job_name: minecraft
   static_configs:
-    - targets: ['localhost:9940']
+    - targets: ["localhost:9940"]
       labels:
-        server_name: 'my-awesome-server'
+        server: survival
+    - targets: ["localhost:9941"]
+      labels:
+        server: creative
 ```
 
-#### Multiple servers
+Each server needs its own port in its `config.yml`.
 
-You can use labels in your Prometheus scrape configuration to distinguish between multiple servers:
+## Metrics
 
-```yml
-- job_name: 'minecraft'
-  static_configs:
-    - targets: ['localhost:9940']
-      labels:
-        server_name: 'server1'
-    - targets: ['localhost:9939']
-      labels:
-        server_name: 'server2'
-```
+| Metric                         | Description                                                           | Config key              |
+|--------------------------------|-----------------------------------------------------------------------|-------------------------|
+| `mc_players_total`             | Unique players (online and offline)                                   | `players_total`         |
+| `mc_players_online_total`      | Online players per world                                              | `players_online_total`  |
+| `mc_whitelisted_players`       | Players on the whitelist                                              | `whitelisted_players`   |
+| `mc_loaded_chunks_total`       | Loaded chunks per world                                               | `loaded_chunks_total`   |
+| `mc_entities_total`            | Loaded entities per world, type, alive and spawnable                  | `entities_total`        |
+| `mc_villagers_total`           | Villagers per world, type, profession and level                       | `villagers_total`       |
+| `mc_world_size`                | World size in bytes                                                   | `world_size`            |
+| `mc_tps`                       | Ticks per second                                                      | `tps`                   |
+| `mc_tick_duration_median`      | Median tick duration in nanoseconds (last 100 ticks)                  | `tick_duration_median`  |
+| `mc_tick_duration_average`     | Average tick duration in nanoseconds (last 100 ticks)                 | `tick_duration_average` |
+| `mc_tick_duration_min`         | Shortest tick duration in nanoseconds (last 100 ticks)                | `tick_duration_min`     |
+| `mc_tick_duration_max`         | Longest tick duration in nanoseconds (last 100 ticks)                 | `tick_duration_max`     |
+| `mc_jvm_memory`                | JVM memory: `max`, `free` and `allocated`                             | `jvm_memory`            |
+| `mc_jvm_threads_*`             | JVM threads: current, daemon, peak, started, deadlocked and by state  | `jvm_threads`           |
+| `mc_jvm_gc_collection_seconds` | Time in garbage collection, per collector                             | `jvm_gc`                |
+| `mc_player_online`             | Online state per player                                               | `player_online`         |
+| `mc_player_statistic`          | Statistics per player                                                 | `player_statistic`      |
 
-### Import Grafana Dashboard
+### Folia
 
-1. Navigate to Grafana -> Dashboards -> Import
-1. Paste in or upload [minecraft-server-dashboard.json](https://raw.githubusercontent.com/sladkoff/minecraft-prometheus-exporter/master/dashboards/minecraft-server-dashboard.json)
-1. Update "JVM Memory Used" to reflect your server max memory (Default 8G)
-1. Edit (bottom right widget) -> Options -> Gauage -> Max
+All metrics run on Folia. Metrics run on the global region scheduler, and villagers are read on their entity schedulers. Two metrics differ:
 
-You can also build your own dashboards using the metrics exported by the plugin. See [available metrics](#available-metrics) for a list of all the metrics exported by the plugin.
-
-### Available metrics
-
-The following metrics are exported by the plugin:
-
-| Label                    | Description                                        | Folia Support |
-|--------------------------|----------------------------------------------------|---------------|
-| mc_players_total         | Unique players on server (online + offline)        | ✅             |
-| mc_whitelisted_players   | Players count on the white list                    | ❌             |
-| mc_loaded_chunks_total   | Chunks loaded per world                            | ❌             |
-| mc_players_online_total  | Online players per world                           | ✅             |
-| mc_entities_total        | Entities loaded per world (living + non-living)    | ❌             |
-| mc_villagers_total       | Villagers                                          | ❌             |
-| mc_world_size            | World size in bytes                                | ✅             |
-| mc_jvm_memory            | JVM memory usage                                   | ✅             |
-| mc_jvm_threads           | JVM threads info                                   | ✅             |
-| mc_tps                   | Server tickrate (TPS)                              | ❌             |
-| mc_tick_duration_median  | Median Tick Duration (ns, usually last 100 ticks)  | ❌             |
-| mc_tick_duration_average | Average Tick Duration (ns, usually last 100 ticks) | ❌             |
-| mc_tick_duration_min     | Min Tick Duration (ns, usually last 100 ticks)     | ❌             |
-| mc_tick_duration_max     | Max Tick Duration (ns, usually last 100 ticks)     | ❌             |
+- `mc_tps` is the TPS of the global region.
+- The `mc_tick_duration_*` metrics are `NaN`, because Folia has no API for the tick times of the other regions.
 
 ### Player metrics
 
 > [!WARNING]
-> The following feature is against Prometheus best-practices and is not recommended for production servers.
+> Player metrics make a time series for each player that the server has seen. Enable them only on a server with a small number of players.
 
-There is an option to export per-player statistics like the number of blocks mined, mobs killed, items used, etc.
-The amount of data stored in Prometheus can dramatically increase when this is enabled as individual time-series
-will be generated for each player that has ever been seen on the server. The statistic collection may also have an
-impact on the Minecraft server performance for bigger servers but it has not been measured or tested.
-
-On the other hand this should be quite safe for small private servers with limited players.
-
-You can enable the experimental player export in the config.yaml.
+Enable them in `config.yml`:
 
 ```yaml
 enable_metrics:
@@ -152,120 +128,75 @@ enable_metrics:
   player_statistic: true
 ```
 
-This will enable the additional metrics.
+- Player names come from the server's user cache. The plugin does not read player data files on the main thread.
+- The statistics of an offline player come from the player's stats file in `<world>/players/stats` (Minecraft 26.1 and later) or `<world>/stats`. The plugin reads a file again when it changes.
+- The `statistic` label is the name of a custom statistic in upper case, without `minecraft:`. For example, `minecraft:mob_kills` is `MOB_KILLS`. See the [list of custom statistics](https://minecraft.wiki/w/Statistics#List_of_custom_statistic_names).
 
-| Label               | Description                 | Folia |
-|---------------------|-----------------------------|-------|
-| mc_player_statistic | Player statistics           | ❌     |
-| mc_player_online    | Online state by player name | ❌     |
+## Grafana
 
-There's an additional sample [Grafana dashboard](https://raw.githubusercontent.com/sladkoff/minecraft-prometheus-exporter/master/dashboards/minecraft-players-dashboard.json)
-with player statistics enabled to get you started.
+The [dashboards](dashboards) folder has sample dashboards. Import one in Grafana, under Dashboards, Import.
 
-You can find the full list [here](https://minecraft.wiki/w/Statistics#List_of_custom_statistic_names).
-Use the "Resource location" for the metrics label with removing the "minecraft:" part and converted to uppercase.
-This doesn't support all statistics in the list because they are provided by the upstream Spigot libraries.
+- [minecraft-server-dashboard.json](dashboards/minecraft-server-dashboard.json): server, world and JVM metrics.
+- [minecraft-players-dashboard.json](dashboards/minecraft-players-dashboard.json): player metrics.
+- [minecraft-general-dashboard.json](dashboards/minecraft-general-dashboard.json): a general overview.
 
-### Compatibility
+## Use the exporter from your own plugin
 
-| Plugin version | Min Minecraft version | Min Java version |
-|----------------|-----------------------|------------------|
-| 3.x.x          | 1.17.1                | 17               |
-| 1.0.0 - 2.x.x  | 1.11.x                | 11               |
+### Export your own metrics
 
-#### Notes
-
-- Java 17 is required for the latest version of the plugin.
-- There is a known [issue](https://github.com/sladkoff/minecraft-prometheus-exporter/issues/197) with Azul JVM.
-- There is currently rudimentary support for Folia servers. Only selected metrics are supported.
-- The plugin has been tested recently on
-  - Minecraft 1.20.1 
-  - Minecraft 1.20.4
-
-## Plugin Integration
-
-By integrating your own plugin with the Minecraft Prometheus Exporter, you can:
-
-1. **Monitor your plugin's performance**: Collect metrics about your plugin's performance and resource usage.
-2. **Provide custom health checks**: Monitor the health of your plugin and alert you if something goes wrong.
-
-### Collect metrics about your own plugin
-
-You can easily collect metrics about your own plugin.
-
-#### Include the Prometheus dependency
+The exporter includes the Prometheus Java client (client_java 1.x) and serves its default registry. Add `PrometheusExporter` to `depend` in your `plugin.yml`, and add the client as a `provided` dependency:
 
 ```xml
 <dependency>
     <groupId>io.prometheus</groupId>
-    <artifactId>simpleclient_common</artifactId>
-    <version>...</version>
+    <artifactId>prometheus-metrics-core</artifactId>
+    <version>1.10.0</version>
+    <scope>provided</scope>
 </dependency>
 ```
 
-#### Collect metrics
-
-This pseudocode shows how you would count invocations of a plugin command.
+Register a metric once, then update it:
 
 ```java
-public class MyPluginCommand extends PluginCommand {
+private static final Counter COMMAND_USES = Counter.builder()
+        .name("mc_my_plugin_command_uses_total")
+        .help("Uses of my plugin command")
+        .register();
 
-  // Register your counter
-  private Counter commandCounter = Counter.build()
-            .name("mc_my_plugin_command_invocations_total")
-            .help("Counter for my plugin command invocations")
-            .register();
-
-  @Override
-  public boolean execute(CommandSender sender, String commandLabel, String[] args) {
-
-    // Increment your counter;
-    commandCounter.inc();
-
-    // Do other stuff
-
-    return true;
-  }
-
-}
+COMMAND_USES.inc();
 ```
 
+### Add a health check
 
-### Provide a health check from your own plugin
+`/health` answers 200 when every registered health check is healthy, and 503 when one is not.
 
-You can easily collect metrics about your own plugin.
-
-#### Add compile-time dependency to your plugin
-
-1. Get the latest `minecraft-prometheus-exporter-3.0.0.jar` from the [releases](https://github.com/sladkoff/minecraft-prometheus-exporter/releases) page.
-2. Add the jar to your project's classpath.
-
-#### Create a health check
-
-Create your custom health check by extending the `HealthCheck` class.
+1. Add the exporter JAR from the [releases](https://github.com/Staticpast/minecraft-prometheus-exporter/releases) to the compile classpath of your plugin.
+2. Add `PrometheusExporter` to `depend` in your `plugin.yml`.
+3. Implement `de.sldk.mc.health.HealthCheck`:
 
 ```java
-public class CustomHealthCheck implements HealthCheck {
+public class MyHealthCheck implements HealthCheck {
     @Override
     public boolean isHealthy() {
-        return true; // Your custom health check logic
+        return true; // Your check
     }
 }
 ```
 
-#### Register the health check
-
-Register your health check in your plugin's `onEnable` method or similar. 
-
-This will add your health check to the list of health checks that are aggregated and exposed by the Minecraft Prometheus Exporter
+4. Add it in `onEnable`:
 
 ```java
-public class MyPlugin extends JavaPlugin {
-
-    @Override
-    public void onEnable() {
-      // Register your health check
-      getServer().servicesManager.load(HealthChecks.class).add(new CustomHealthCheck());
-    }
-}
+getServer().getServicesManager().load(HealthChecks.class).add(new MyHealthCheck());
 ```
+
+## Build
+
+```bash
+mvn verify
+```
+
+The JAR is `target/minecraft-prometheus-exporter-<version>.jar`. [STATICPAST.md](STATICPAST.md) describes how to follow upstream and how to make a release.
+
+## Licence
+
+MIT. See [LICENSE.md](LICENSE.md). The original plugin is by [sladkoff](https://github.com/sladkoff) and its contributors.
