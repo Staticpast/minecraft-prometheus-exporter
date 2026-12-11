@@ -14,7 +14,7 @@ What this build gives you:
 - All metrics on Folia.
 - Player names and statistics without file reads on the main thread.
 - Statistics of offline players that stay current after a logout.
-- The current Prometheus Java client (client_java 1.x) and Jetty 12.1, with no known advisories.
+- The current Prometheus Java client (client_java 1.x) and Jetty 12.1.
 - One metric that fails does not fail the scrape.
 
 ## Quick start
@@ -29,14 +29,14 @@ The first start writes `plugins/PrometheusExporter/config.yml`. Change the host,
 
 ## Requirements
 
-| Build                          | Server                  | Java |
-|--------------------------------|-------------------------|------|
-| `3.1.2-staticpast.2` and later | Paper or Folia 26.3     | 25   |
-| Upstream 3.x                   | Bukkit 1.17.1 and later | 17   |
+| Build                          | Server                           | Java |
+|--------------------------------|----------------------------------|------|
+| `3.1.2-staticpast.2` and later | Paper or Folia 26.3              | 25   |
+| `3.1.2-staticpast.1`           | Bukkit or Paper 1.17.1 and later | 17   |
 
 The first line of each release note gives the newest Minecraft version that the release is tested with, as `Minecraft up to: <version>`.
 
-This build uses the Paper API. It does not run on Spigot or Bukkit.
+From `3.1.2-staticpast.2`, the build uses the Paper API. It does not run on Spigot or Bukkit.
 
 ## Configuration
 
@@ -47,27 +47,13 @@ This build uses the Paper API. It does not run on Spigot or Bukkit.
 host: localhost
 # Change the port if another program uses it.
 port: 9940
-# Enable or disable each metric. A metric that is off by default
-# can have a cost on a large server.
+# Enable or disable each metric by its config key.
 enable_metrics:
-  entities_total: true
-  villagers_total: true
-  loaded_chunks_total: true
-  jvm_memory: true
-  players_online_total: true
-  players_total: true
-  whitelisted_players: false
-  tps: true
-  world_size: true
-  jvm_threads: true
-  jvm_gc: true
-  tick_duration_median: true
-  tick_duration_average: true
-  tick_duration_min: false
-  tick_duration_max: true
-  player_online: false
-  player_statistic: false
+  world_size: false
+  whitelisted_players: true
 ```
+
+[Metrics](#metrics) gives the config key and the default of each metric. A metric that is off by default can have a cost on a large server.
 
 ## Prometheus
 
@@ -88,25 +74,25 @@ Each server needs its own port in its `config.yml`.
 
 ## Metrics
 
-| Metric                         | Description                                                           | Config key              |
-|--------------------------------|-----------------------------------------------------------------------|-------------------------|
-| `mc_players_total`             | Unique players (online and offline)                                   | `players_total`         |
-| `mc_players_online_total`      | Online players per world                                              | `players_online_total`  |
-| `mc_whitelisted_players`       | Players on the whitelist                                              | `whitelisted_players`   |
-| `mc_loaded_chunks_total`       | Loaded chunks per world                                               | `loaded_chunks_total`   |
-| `mc_entities_total`            | Loaded entities per world, type, alive and spawnable                  | `entities_total`        |
-| `mc_villagers_total`           | Villagers per world, type, profession and level                       | `villagers_total`       |
-| `mc_world_size`                | World size in bytes                                                   | `world_size`            |
-| `mc_tps`                       | Ticks per second                                                      | `tps`                   |
-| `mc_tick_duration_median`      | Median tick duration in nanoseconds (last 100 ticks)                  | `tick_duration_median`  |
-| `mc_tick_duration_average`     | Average tick duration in nanoseconds (last 100 ticks)                 | `tick_duration_average` |
-| `mc_tick_duration_min`         | Shortest tick duration in nanoseconds (last 100 ticks)                | `tick_duration_min`     |
-| `mc_tick_duration_max`         | Longest tick duration in nanoseconds (last 100 ticks)                 | `tick_duration_max`     |
-| `mc_jvm_memory`                | JVM memory: `max`, `free` and `allocated`                             | `jvm_memory`            |
-| `mc_jvm_threads_*`             | JVM threads: current, daemon, peak, started, deadlocked and by state  | `jvm_threads`           |
-| `mc_jvm_gc_collection_seconds` | Time in garbage collection, per collector                             | `jvm_gc`                |
-| `mc_player_online`             | Online state per player                                               | `player_online`         |
-| `mc_player_statistic`          | Statistics per player                                                 | `player_statistic`      |
+| Metric                         | Description                                                          | Config key              | Default |
+|--------------------------------|----------------------------------------------------------------------|-------------------------|---------|
+| `mc_players_total`             | Unique players (online and offline)                                  | `players_total`         | on      |
+| `mc_players_online_total`      | Online players per world                                             | `players_online_total`  | on      |
+| `mc_whitelisted_players`       | Players on the whitelist                                             | `whitelisted_players`   | off     |
+| `mc_loaded_chunks_total`       | Loaded chunks per world                                              | `loaded_chunks_total`   | on      |
+| `mc_entities_total`            | Loaded entities per world, type, alive and spawnable                 | `entities_total`        | on      |
+| `mc_villagers_total`           | Villagers per world, type, profession and level                      | `villagers_total`       | on      |
+| `mc_world_size`                | World size in bytes                                                  | `world_size`            | on      |
+| `mc_tps`                       | Ticks per second                                                     | `tps`                   | on      |
+| `mc_tick_duration_median`      | Median tick duration in nanoseconds (last 100 ticks)                 | `tick_duration_median`  | on      |
+| `mc_tick_duration_average`     | Average tick duration in nanoseconds (last 100 ticks)                | `tick_duration_average` | on      |
+| `mc_tick_duration_min`         | Shortest tick duration in nanoseconds (last 100 ticks)               | `tick_duration_min`     | off     |
+| `mc_tick_duration_max`         | Longest tick duration in nanoseconds (last 100 ticks)                | `tick_duration_max`     | on      |
+| `mc_jvm_memory`                | JVM memory: `max`, `free` and `allocated`                            | `jvm_memory`            | on      |
+| `mc_jvm_threads_*`             | JVM threads: current, daemon, peak, started, deadlocked and by state | `jvm_threads`           | on      |
+| `mc_jvm_gc_collection_seconds` | Time in garbage collection, per collector                            | `jvm_gc`                | on      |
+| `mc_player_online`             | Online state per player                                              | `player_online`         | off     |
+| `mc_player_statistic`          | Statistics per player                                                | `player_statistic`      | off     |
 
 ### Folia
 
@@ -150,12 +136,12 @@ The exporter includes the Prometheus Java client (client_java 1.x) and serves it
 <dependency>
     <groupId>io.prometheus</groupId>
     <artifactId>prometheus-metrics-core</artifactId>
-    <version>1.10.0</version>
+    <version>…</version>
     <scope>provided</scope>
 </dependency>
 ```
 
-Register a metric once, then update it:
+Use the `prometheus-client.version` from the `pom.xml` of the release that you run. Register a metric once, then update it:
 
 ```java
 private static final Counter COMMAND_USES = Counter.builder()
