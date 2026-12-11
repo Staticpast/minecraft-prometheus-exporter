@@ -11,6 +11,7 @@ import io.prometheus.metrics.model.snapshots.SummarySnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -29,7 +30,7 @@ public final class HotspotPrefixer implements MultiCollector {
 
     private final PrometheusRegistry source = new PrometheusRegistry();
     private final Logger logger;
-    private boolean failureLogged = false;
+    private final AtomicBoolean failureLogged = new AtomicBoolean();
 
     public HotspotPrefixer(Logger logger, Consumer<PrometheusRegistry> registerJvmMetrics) {
         this.logger = logger;
@@ -38,19 +39,20 @@ public final class HotspotPrefixer implements MultiCollector {
 
     @Override
     public MetricSnapshots collect() {
+        MetricSnapshots snapshots;
         try {
-            return prefix(source.scrape());
+            snapshots = source.scrape();
         } catch (RuntimeException e) {
-            if (!failureLogged) {
-                failureLogged = true;
+            if (failureLogged.compareAndSet(false, true)) {
                 logger.log(Level.WARNING, "The JVM does not give its metrics: " + e);
                 logger.log(Level.FINE, "The JVM does not give its metrics", e);
             }
             return new MetricSnapshots();
         }
+        return prefix(snapshots);
     }
 
-    static MetricSnapshots prefix(MetricSnapshots snapshots) {
+    private static MetricSnapshots prefix(MetricSnapshots snapshots) {
         List<MetricSnapshot> prefixed = new ArrayList<>(snapshots.size());
         for (MetricSnapshot snapshot : snapshots) {
             prefixed.add(prefix(snapshot));

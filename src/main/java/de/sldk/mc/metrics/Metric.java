@@ -1,8 +1,10 @@
 package de.sldk.mc.metrics;
 
 import io.prometheus.metrics.model.registry.Collector;
+import io.prometheus.metrics.model.registry.MultiCollector;
 import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -13,21 +15,21 @@ public abstract class Metric {
     private final static String COMMON_PREFIX = "mc_";
 
     private final Plugin plugin;
-    private final Collector collector;
-    private final HotspotPrefixer multiCollector;
+    private final Consumer<PrometheusRegistry> register;
+    private final Consumer<PrometheusRegistry> unregister;
 
     private boolean enabled = false;
 
     protected Metric(Plugin plugin, Collector collector) {
         this.plugin = plugin;
-        this.collector = collector;
-        this.multiCollector = null;
+        this.register = registry -> registry.register(collector);
+        this.unregister = registry -> registry.unregister(collector);
     }
 
-    protected Metric(Plugin plugin, HotspotPrefixer multiCollector) {
+    protected Metric(Plugin plugin, MultiCollector collector) {
         this.plugin = plugin;
-        this.collector = null;
-        this.multiCollector = multiCollector;
+        this.register = registry -> registry.register(collector);
+        this.unregister = registry -> registry.unregister(collector);
     }
 
     protected Plugin getPlugin() {
@@ -109,20 +111,12 @@ public abstract class Metric {
     }
 
     public void enable() {
-        if (collector != null) {
-            PrometheusRegistry.defaultRegistry.register(collector);
-        } else {
-            PrometheusRegistry.defaultRegistry.register(multiCollector);
-        }
+        register.accept(PrometheusRegistry.defaultRegistry);
         enabled = true;
     }
 
     public void disable() {
-        if (collector != null) {
-            PrometheusRegistry.defaultRegistry.unregister(collector);
-        } else {
-            PrometheusRegistry.defaultRegistry.unregister(multiCollector);
-        }
+        unregister.accept(PrometheusRegistry.defaultRegistry);
         enabled = false;
     }
 
