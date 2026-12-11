@@ -1,7 +1,7 @@
 name: PrometheusExporter
 version: 3.1.2
-author: sldk
+authors: [sldk, Staticpast]
 main: de.sldk.mc.PrometheusExporter
-website: https://github.com/sladkoff/minecraft-prometheus-exporter
+website: https://github.com/Staticpast/minecraft-prometheus-exporter
 api-version: 1.16
 folia-supported: true
