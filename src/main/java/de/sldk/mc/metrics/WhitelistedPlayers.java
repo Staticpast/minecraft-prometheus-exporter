@@ -1,15 +1,15 @@
 package de.sldk.mc.metrics;
 
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
 public class WhitelistedPlayers extends Metric {
 
-    private static final Gauge PLAYERS = Gauge.build()
+    private static final Gauge PLAYERS = Gauge.builder()
             .name(prefix("whitelisted_players"))
             .help("players count on the white list")
-            .create();
+            .build();
 
     public WhitelistedPlayers(Plugin plugin) {
         super(plugin, PLAYERS);

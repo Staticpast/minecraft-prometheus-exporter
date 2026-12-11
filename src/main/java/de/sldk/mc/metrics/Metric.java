@@ -1,7 +1,7 @@
 package de.sldk.mc.metrics;
 
-import io.prometheus.client.Collector;
-import io.prometheus.client.CollectorRegistry;
+import io.prometheus.metrics.model.registry.Collector;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
@@ -14,12 +14,20 @@ public abstract class Metric {
 
     private final Plugin plugin;
     private final Collector collector;
+    private final HotspotPrefixer multiCollector;
 
     private boolean enabled = false;
 
     protected Metric(Plugin plugin, Collector collector) {
         this.plugin = plugin;
         this.collector = collector;
+        this.multiCollector = null;
+    }
+
+    protected Metric(Plugin plugin, HotspotPrefixer multiCollector) {
+        this.plugin = plugin;
+        this.collector = null;
+        this.multiCollector = multiCollector;
     }
 
     protected Plugin getPlugin() {
@@ -101,12 +109,20 @@ public abstract class Metric {
     }
 
     public void enable() {
-        CollectorRegistry.defaultRegistry.register(collector);
+        if (collector != null) {
+            PrometheusRegistry.defaultRegistry.register(collector);
+        } else {
+            PrometheusRegistry.defaultRegistry.register(multiCollector);
+        }
         enabled = true;
     }
 
     public void disable() {
-        CollectorRegistry.defaultRegistry.unregister(collector);
+        if (collector != null) {
+            PrometheusRegistry.defaultRegistry.unregister(collector);
+        } else {
+            PrometheusRegistry.defaultRegistry.unregister(multiCollector);
+        }
         enabled = false;
     }
 

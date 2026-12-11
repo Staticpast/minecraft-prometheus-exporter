@@ -1,7 +1,7 @@
 package de.sldk.mc;
 
-import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.exporter.common.TextFormat;
+import io.prometheus.metrics.expositionformats.PrometheusTextFormatWriter;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
@@ -11,11 +11,11 @@ import org.eclipse.jetty.server.Response;
 import org.eclipse.jetty.util.Callback;
 
 import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 
 public class MetricsController extends Handler.Abstract {
+
+    private static final PrometheusTextFormatWriter TEXT_FORMAT = PrometheusTextFormatWriter.create();
 
     private final MetricRegistry metricRegistry = MetricRegistry.getInstance();
     private final PrometheusExporter exporter;
@@ -36,7 +36,7 @@ public class MetricsController extends Handler.Abstract {
             response.setStatus(HttpStatus.OK_200);
 
             HttpFields.Mutable responseHeaders = response.getHeaders();
-            responseHeaders.put(HttpHeader.CONTENT_TYPE, TextFormat.CONTENT_TYPE_004);
+            responseHeaders.put(HttpHeader.CONTENT_TYPE, PrometheusTextFormatWriter.CONTENT_TYPE);
 
             writeMetricsToResponse(request, response);
         } catch (Exception e) {
@@ -50,9 +50,9 @@ public class MetricsController extends Handler.Abstract {
 
     private void writeMetricsToResponse(Request request, Response response) throws IOException {
         var out = Response.asBufferedOutputStream(request, response);
-        try (var writer = new OutputStreamWriter(out, StandardCharsets.UTF_8)) {
-            TextFormat.write004(writer, CollectorRegistry.defaultRegistry.metricFamilySamples());
-            writer.flush();
+        try (out) {
+            TEXT_FORMAT.write(out, PrometheusRegistry.defaultRegistry.scrape());
+            out.flush();
         }
     }
 }

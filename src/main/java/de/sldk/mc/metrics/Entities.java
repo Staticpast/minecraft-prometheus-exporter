@@ -1,6 +1,6 @@
 package de.sldk.mc.metrics;
 
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -24,11 +24,11 @@ import static java.util.Collections.singletonMap;
  */
 public class Entities extends WorldMetric {
 
-    private static final Gauge ENTITIES = Gauge.build()
+    private static final Gauge ENTITIES = Gauge.builder()
             .name(prefix("entities_total"))
             .help("Entities loaded per world")
             .labelNames("world", "type", "alive", "spawnable")
-            .create();
+            .build();
 
     /**
      * Override the value returned by {@link EntityType#isAlive()}.
@@ -52,7 +52,7 @@ public class Entities extends WorldMetric {
         mapEntityTypesToCounts
                 .forEach((entityType, count) ->
                         ENTITIES
-                                .labels(world.getName(),
+                                .labelValues(world.getName(),
                                         getEntityName(entityType),
                                         Boolean.toString(isEntityTypeAlive(entityType)),
                                         Boolean.toString(entityType.isSpawnable()))
