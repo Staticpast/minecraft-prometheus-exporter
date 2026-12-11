@@ -6,7 +6,7 @@
 
 A Paper plugin that exports Minecraft server metrics to Prometheus. It also runs on Folia.
 
-This is the Staticpast build of the exporter. Staticpast maintains it for current Minecraft and Java versions, and it runs on the [SuegoFaults](https://github.com/Staticpast/SuegoFaults) servers. It started as a fork of [sladkoff/minecraft-prometheus-exporter](https://github.com/sladkoff/minecraft-prometheus-exporter), which has had no release since 3.1.2 (February 2025). [STATICPAST.md](STATICPAST.md) lists each change from upstream.
+This is the Staticpast build of the exporter. Staticpast maintains it for current Minecraft and Java versions, and it runs on the [SuegoFaults](https://suegofaults.com) servers. It started as a fork of [sladkoff/minecraft-prometheus-exporter](https://github.com/sladkoff/minecraft-prometheus-exporter), which has had no release since 3.1.2 (February 2025). [STATICPAST.md](STATICPAST.md) lists each change from upstream.
 
 What this build gives you:
 
