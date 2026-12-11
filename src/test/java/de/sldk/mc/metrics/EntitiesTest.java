@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import io.prometheus.client.CollectorRegistry;
+import de.sldk.mc.testing.Samples;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -29,7 +30,7 @@ class EntitiesTest {
 
 	@BeforeAll
 	static void beforeAllTests() {
-		CollectorRegistry.defaultRegistry.clear();
+		PrometheusRegistry.defaultRegistry.clear();
 	}
 
 	@BeforeEach
@@ -40,7 +41,7 @@ class EntitiesTest {
 
 	@AfterEach
 	void afterEachTest() {
-		CollectorRegistry.defaultRegistry.clear();
+		PrometheusRegistry.defaultRegistry.clear();
 	}
 
 	@Test
@@ -65,20 +66,20 @@ class EntitiesTest {
 
 		entitiesMetric.collect(world);
 
-		assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {worldName, "pig", "true", "true"})).isEqualTo(numOfPigs);
 
 
-		assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {worldName, "horse", "true", "true"})).isEqualTo(numOfHorses);
 
-		assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {worldName, "experience_orb", "false", "true"})).isEqualTo(numOfOrbs);
 
-		assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {worldName, "chicken", "true", "true"})).isEqualTo(numOfChicken);
 
-		assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {worldName, "minecart", "false", "true"})).isEqualTo(numOfMinecarts);
 	}
 
@@ -94,7 +95,7 @@ class EntitiesTest {
 
 		entitiesMetric.collect(world);
 
-		assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {worldName, "armor_stand", "false", "true"})).isEqualTo(numOfArmorStands);
 	}
 
@@ -110,7 +111,7 @@ class EntitiesTest {
 
 		entitiesMetric.collect(world);
 
-		assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {worldName, "UNKNOWN", "false", "false"})).isEqualTo(numOfUnknowns);
 	}
 

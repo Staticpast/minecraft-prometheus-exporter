@@ -1,17 +1,17 @@
 package de.sldk.mc.metrics;
 
 import de.sldk.mc.metrics.tick_duration.TickDurationCollector;
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 import org.bukkit.plugin.Plugin;
 
 public class TickDurationMinCollector extends Metric {
     private static final String NAME = "tick_duration_min";
     private final TickDurationCollector collector = TickDurationCollector.forServerImplementation(this.getPlugin());
 
-    private static final Gauge TD = Gauge.build()
+    private static final Gauge TD = Gauge.builder()
             .name(prefix(NAME))
             .help("Min duration of server tick (nanoseconds)")
-            .create();
+            .build();
 
     public TickDurationMinCollector(Plugin plugin) {
         super(plugin, TD);

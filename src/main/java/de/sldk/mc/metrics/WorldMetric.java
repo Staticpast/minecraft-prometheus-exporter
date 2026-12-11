@@ -1,6 +1,6 @@
 package de.sldk.mc.metrics;
 
-import io.prometheus.client.Collector;
+import io.prometheus.metrics.model.registry.Collector;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;

@@ -10,8 +10,8 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler;
-import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
+import io.prometheus.metrics.core.metrics.Gauge;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -35,7 +35,7 @@ class MetricTest {
 
     @BeforeEach
     void setUp() {
-        CollectorRegistry.defaultRegistry.clear();
+        PrometheusRegistry.defaultRegistry.clear();
         bukkit = mockStatic(Bukkit.class);
         scheduler = mock(GlobalRegionScheduler.class);
         bukkit.when(Bukkit::getGlobalRegionScheduler).thenReturn(scheduler);
@@ -96,7 +96,7 @@ class MetricTest {
 
     private static class TestMetric extends Metric {
 
-        private static final Gauge GAUGE = Gauge.build().name("mc_test_metric").help("Test").create();
+        private static final Gauge GAUGE = Gauge.builder().name("mc_test_metric").help("Test").build();
 
         private final Runnable collect;
 

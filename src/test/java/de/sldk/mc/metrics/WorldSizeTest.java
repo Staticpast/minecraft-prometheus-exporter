@@ -3,7 +3,8 @@ package de.sldk.mc.metrics;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import io.prometheus.client.CollectorRegistry;
+import de.sldk.mc.testing.Samples;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import java.io.*;
 import java.nio.file.*;
 import java.util.Random;
@@ -33,7 +34,7 @@ public class WorldSizeTest {
 
     @AfterEach
     public void afterEach() {
-        CollectorRegistry.defaultRegistry.clear();
+        PrometheusRegistry.defaultRegistry.clear();
     }
 
     @Test
@@ -68,7 +69,7 @@ public class WorldSizeTest {
     }
 
     private Double getMetricValue(String worldName) {
-        return CollectorRegistry.defaultRegistry.getSampleValue(
+        return Samples.getSampleValue(
                 METRIC_NAME,
                 METRIC_LABELS,
                 new String[] { worldName }
@@ -76,7 +77,7 @@ public class WorldSizeTest {
     }
 
     private void assertMetricIsEmpty() {
-        assertNull(CollectorRegistry.defaultRegistry.getSampleValue(METRIC_NAME));
+        assertNull(Samples.getSampleValue(METRIC_NAME));
     }
 
     private void givenWorldFileDoesNotExist() {

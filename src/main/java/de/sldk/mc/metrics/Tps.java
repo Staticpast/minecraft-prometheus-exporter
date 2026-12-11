@@ -1,17 +1,17 @@
 package de.sldk.mc.metrics;
 
 import de.sldk.mc.collectors.TpsCollector;
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
 public class Tps extends Metric {
 
-    private static final Gauge TPS = Gauge.build()
+    private static final Gauge TPS = Gauge.builder()
             .name(prefix("tps"))
             .help("Server TPS (ticks per second)")
-            .create();
+            .build();
 
     private ScheduledTask task;
     private TpsCollector tpsCollector = new TpsCollector();

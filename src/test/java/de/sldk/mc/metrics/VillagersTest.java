@@ -9,7 +9,8 @@ import static org.mockito.Mockito.when;
 
 import io.papermc.paper.threadedregions.scheduler.EntityScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import io.prometheus.client.CollectorRegistry;
+import de.sldk.mc.testing.Samples;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -30,7 +31,7 @@ class VillagersTest {
 	private static final String[] METRIC_LABELS = new String[] {"world", "type", "profession", "level"};
 	private static final String WORLD_NAME = "world_name";
 
-	private static final CollectorRegistry REGISTRY = CollectorRegistry.defaultRegistry;
+	private static final PrometheusRegistry REGISTRY = PrometheusRegistry.defaultRegistry;
 
 	private MockedStatic<Bukkit> bukkit;
 	private Plugin plugin;
@@ -86,7 +87,7 @@ class VillagersTest {
 	}
 
 	private Double sample(String type, String profession, String level) {
-		return REGISTRY.getSampleValue(VILLAGERS_METRIC_NAME, METRIC_LABELS,
+		return Samples.getSampleValue(VILLAGERS_METRIC_NAME, METRIC_LABELS,
 				new String[] {WORLD_NAME, type, profession, level});
 	}
 

@@ -1,7 +1,7 @@
 package de.sldk.mc.metrics;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
-import io.prometheus.client.Collector;
+import io.prometheus.metrics.model.registry.Collector;
 
 import java.util.Map;
 import java.util.UUID;

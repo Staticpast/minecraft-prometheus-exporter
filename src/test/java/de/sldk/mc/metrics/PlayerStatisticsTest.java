@@ -9,7 +9,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
-import io.prometheus.client.CollectorRegistry;
+import de.sldk.mc.testing.Samples;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import org.assertj.core.api.AbstractDoubleAssert;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -42,7 +43,7 @@ class PlayerStatisticsTest {
 
 	@BeforeEach
 	void setup() {
-		CollectorRegistry.defaultRegistry.clear();
+		PrometheusRegistry.defaultRegistry.clear();
 	}
 
 	@Test
@@ -108,7 +109,7 @@ class PlayerStatisticsTest {
 	}
 
 	AbstractDoubleAssert<?> assertPlayerStatistic(String playerName, UUID playerUuid, String statisticName) {
-		return assertThat(CollectorRegistry.defaultRegistry.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
+		return assertThat(Samples.getSampleValue(ENTITY_METRIC_NAME, METRIC_LABELS,
 				new String[] {playerName, playerUuid.toString().toLowerCase(), statisticName}));
 	}
 

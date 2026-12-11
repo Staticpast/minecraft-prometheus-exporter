@@ -1,7 +1,7 @@
 package de.sldk.mc.metrics;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Villager;
@@ -28,11 +28,11 @@ import java.util.stream.Collectors;
  */
 public class Villagers extends Metric {
 
-    private static final Gauge VILLAGERS = Gauge.build()
+    private static final Gauge VILLAGERS = Gauge.builder()
             .name(prefix("villagers_total"))
             .help("Villagers total count, labelled by world, type, profession, and level")
             .labelNames("world", "type", "profession", "level")
-            .create();
+            .build();
 
     public Villagers(Plugin plugin) {
         super(plugin, VILLAGERS);
@@ -64,7 +64,7 @@ public class Villagers extends Metric {
 
             VILLAGERS.clear();
             counts.forEach((grouping, count) -> VILLAGERS
-                    .labels(grouping.world(), grouping.type(), grouping.profession(), Integer.toString(grouping.level()))
+                    .labelValues(grouping.world(), grouping.type(), grouping.profession(), Integer.toString(grouping.level()))
                     .set(count));
         });
     }

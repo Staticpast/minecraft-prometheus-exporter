@@ -1,15 +1,15 @@
 package de.sldk.mc.metrics;
 
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 import org.bukkit.plugin.Plugin;
 
 public class Memory extends Metric {
 
-    private static final Gauge MEMORY = Gauge.build()
+    private static final Gauge MEMORY = Gauge.builder()
             .name(prefix("jvm_memory"))
             .help("JVM memory usage")
             .labelNames("type")
-            .create();
+            .build();
 
     public Memory(Plugin plugin) {
         super(plugin, MEMORY);
@@ -17,9 +17,9 @@ public class Memory extends Metric {
 
     @Override
     public void doCollect() {
-        MEMORY.labels("max").set(Runtime.getRuntime().maxMemory());
-        MEMORY.labels("free").set(Runtime.getRuntime().freeMemory());
-        MEMORY.labels("allocated").set(Runtime.getRuntime().totalMemory());
+        MEMORY.labelValues("max").set(Runtime.getRuntime().maxMemory());
+        MEMORY.labelValues("free").set(Runtime.getRuntime().freeMemory());
+        MEMORY.labelValues("allocated").set(Runtime.getRuntime().totalMemory());
     }
 
     @Override

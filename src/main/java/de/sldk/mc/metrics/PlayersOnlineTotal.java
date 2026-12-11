@@ -1,16 +1,16 @@
 package de.sldk.mc.metrics;
 
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 
 public class PlayersOnlineTotal extends WorldMetric {
 
-    private static final Gauge PLAYERS_ONLINE = Gauge.build()
+    private static final Gauge PLAYERS_ONLINE = Gauge.builder()
             .name(prefix("players_online_total"))
             .help("Players currently online per world")
             .labelNames("world")
-            .create();
+            .build();
 
     public PlayersOnlineTotal(Plugin plugin) {
         super(plugin, PLAYERS_ONLINE);
@@ -22,7 +22,7 @@ public class PlayersOnlineTotal extends WorldMetric {
 
     @Override
     protected void collect(World world) {
-        PLAYERS_ONLINE.labels(world.getName()).set(world.getPlayers().size());
+        PLAYERS_ONLINE.labelValues(world.getName()).set(world.getPlayers().size());
     }
 
     @Override

@@ -4,7 +4,7 @@ import de.sldk.mc.metrics.player.PlayerStatisticLoaderFromBukkit;
 import de.sldk.mc.metrics.player.EmptyStatisticLoader;
 import de.sldk.mc.metrics.player.PlayerStatisticLoaderFromFile;
 import de.sldk.mc.metrics.player.PlayerStatisticLoader;
-import io.prometheus.client.Gauge;
+import io.prometheus.metrics.core.metrics.Gauge;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -21,11 +21,11 @@ import org.bukkit.plugin.Plugin;
  */
 public class PlayerStatistics extends PlayerMetric {
 
-    private static final Gauge PLAYER_STATS = Gauge.build()
+    private static final Gauge PLAYER_STATS = Gauge.builder()
             .name(prefix("player_statistic"))
             .help("Player statistics")
             .labelNames("player_name", "player_uid", "statistic")
-            .create();
+            .build();
 
 	private static Logger logger;
 
@@ -63,7 +63,7 @@ public class PlayerStatistics extends PlayerMetric {
 			}
 
 			statistics.forEach(
-					(stat, value) -> PLAYER_STATS.labels(playerNameLabel, playerUidLabel, stat.name()).set(value));
+					(stat, value) -> PLAYER_STATS.labelValues(playerNameLabel, playerUidLabel, stat.name()).set(value));
 
 			return true;
 		} catch (Exception e) {

@@ -4,9 +4,9 @@ package de.sldk.mc.exporter;
 import de.sldk.mc.MetricsServer;
 import de.sldk.mc.PrometheusExporter;
 import de.sldk.mc.health.ConcurrentHealthChecks;
-import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.Counter;
-import io.prometheus.client.exporter.common.TextFormat;
+import io.prometheus.metrics.core.metrics.Counter;
+import io.prometheus.metrics.expositionformats.PrometheusTextFormatWriter;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
 import io.restassured.RestAssured;
 import org.eclipse.jetty.http.HttpStatus;
 import org.eclipse.jetty.util.URIUtil;
@@ -33,7 +33,7 @@ public class PrometheusExporterTest {
 
 	@BeforeEach
 	void setup() throws Exception {
-		CollectorRegistry.defaultRegistry.clear();
+		PrometheusRegistry.defaultRegistry.clear();
 		metricsServerPort = getRandomFreePort();
 		metricsServer = new MetricsServer(
                 "localhost", metricsServerPort, exporterMock, ConcurrentHealthChecks.create()
@@ -61,7 +61,7 @@ public class PrometheusExporterTest {
 				.get(requestPath)
 				.then()
 				.statusCode(HttpStatus.OK_200)
-				.contentType(TextFormat.CONTENT_TYPE_004)
+				.contentType(PrometheusTextFormatWriter.CONTENT_TYPE)
 				.extract()
 				.asString();
 
@@ -87,7 +87,7 @@ public class PrometheusExporterTest {
 	}
 
 	private void mockPrometheusCounter(String name, String help, int value) {
-		Counter mockPrometheusCounter = Counter.build().name(name).help(help).register();
+		Counter mockPrometheusCounter = Counter.builder().name(name).help(help).register();
 		mockPrometheusCounter.inc(value);
 	}
 
