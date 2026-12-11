@@ -18,7 +18,7 @@ This fork builds the exporter for the SuegoFaults Minecraft server (https://gith
 - No `.github/FUNDING.yml`, `.github/stale.yml` or `.github/workflows/release.yml`. They are for the upstream project: its sponsor links, a stale bot that no longer runs, and its release flow.
 - `.github/workflows/test.yml` runs on the `staticpast` branch with Temurin 25. Each action is pinned to a commit SHA, the token can only read, and the checkout keeps no credentials.
 - `.github/dependabot.yml` opens weekly pull requests for the GitHub Actions SHAs and the Maven dependencies.
-- `docker-compose.yml` starts Paper 26.3 on the `itzg/minecraft-server` 2026.11.0 Java 25 image, not Folia 1.20.4.
+- `docker-compose.yml` starts Paper 26.3 on the `itzg/minecraft-server` 2026.12.0 Java 25 image, not Folia 1.20.4.
 
 Keep one commit per patch. Then a rebase drops a patch that upstream already has, or you drop its commit.
 
