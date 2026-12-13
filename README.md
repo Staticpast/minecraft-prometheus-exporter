@@ -31,7 +31,7 @@ The first start writes `plugins/PrometheusExporter/config.yml`. Change the host,
 
 | Build                          | Server                           | Java |
 |--------------------------------|----------------------------------|------|
-| `3.1.2-staticpast.2` and later | Paper or Folia 26.3              | 25   |
+| `3.1.2-staticpast.2` and later | Paper or Folia 26.3 and 26.4     | 25   |
 | `3.1.2-staticpast.1`           | Bukkit or Paper 1.17.1 and later | 17   |
 
 The first line of each release note gives the newest Minecraft version that the release is tested with, as `Minecraft up to: <version>`.
