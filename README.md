@@ -175,6 +175,10 @@ public class MyHealthCheck implements HealthCheck {
 getServer().getServicesManager().load(HealthChecks.class).add(new MyHealthCheck());
 ```
 
+## Bug reports
+
+Report a problem with this build in the [issues of this repository](https://github.com/Staticpast/minecraft-prometheus-exporter/issues). Do not report it to upstream. Give the release, the server version, and the part of the server log that shows the problem.
+
 ## Build
 
 ```bash
