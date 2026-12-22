@@ -26,7 +26,7 @@
         <assertj.version>3.27.7</assertj.version>
         <!-- Staticpast: see STATICPAST.md. -->
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
         <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
         <maven-jgitflow-plugin.version>1.21.0</maven-jgitflow-plugin.version>
 
