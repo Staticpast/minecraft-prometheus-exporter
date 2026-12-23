@@ -11,7 +11,7 @@
 
     <properties>
         <!-- Staticpast: see STATICPAST.md. -->
-        <paper-api.version>26.4.build.65-alpha</paper-api.version>
+        <paper-api.version>26.4.build.70-alpha</paper-api.version>
         <!-- Staticpast: see STATICPAST.md. -->
         <jetty.version>12.1.16</jetty.version>
         <!-- Staticpast: see STATICPAST.md. -->
