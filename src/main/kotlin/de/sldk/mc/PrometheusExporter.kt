@@ -26,16 +26,15 @@ class PrometheusExporter : JavaPlugin() {
     }
 
     private fun startMetricsServer(healthChecks: HealthChecks) {
-        val host = config[PrometheusExporterConfig.HOST]
-        val port = config[PrometheusExporterConfig.PORT]
-
-        metricsServer = MetricsServer(host, port, this, healthChecks)
-
         try {
+            val host = config[PrometheusExporterConfig.HOST]
+            val port = config[PrometheusExporterConfig.PORT]
+
+            metricsServer = MetricsServer(host, port, this, healthChecks)
             metricsServer?.start()
             getLogger().info("Started Prometheus metrics endpoint at: $host:$port")
         } catch (e: Exception) {
-            getLogger().severe("Could not start embedded Jetty server: " + e.message)
+            getLogger().severe("Could not start the metrics server: " + e.message)
             getServer().getPluginManager().disablePlugin(this)
         }
     }
