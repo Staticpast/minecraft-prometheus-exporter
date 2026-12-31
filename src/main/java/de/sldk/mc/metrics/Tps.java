@@ -1,10 +1,12 @@
 package de.sldk.mc.metrics;
 
 import de.sldk.mc.collectors.TpsCollector;
+import de.sldk.mc.metrics.tick_duration.FoliaRegions;
 import io.prometheus.metrics.core.metrics.Gauge;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.Nullable;
 
 public class Tps extends Metric {
 
@@ -15,14 +17,16 @@ public class Tps extends Metric {
 
     private ScheduledTask task;
     private TpsCollector tpsCollector = new TpsCollector();
+    @Nullable
+    private final FoliaRegions foliaRegions;
 
     public Tps(Plugin plugin) {
         super(plugin, TPS);
+        this.foliaRegions = FoliaRegions.create(plugin.getLogger());
     }
 
     /**
-     * On Folia, the collector runs on the global region, so this is the TPS of the global region. Folia has no API for
-     * the TPS of the other regions.
+     * On Folia, the collector runs on the global region. Its TPS is the fallback when no other region has ticked.
      */
     @Override
     public void enable() {
@@ -41,6 +45,7 @@ public class Tps extends Metric {
 
     @Override
     public void doCollect() {
-        TPS.set(tpsCollector.getAverageTPS());
+        double globalTps = tpsCollector.getAverageTPS();
+        TPS.set(foliaRegions == null ? globalTps : foliaRegions.getAverageTps().orElse(globalTps));
     }
 }

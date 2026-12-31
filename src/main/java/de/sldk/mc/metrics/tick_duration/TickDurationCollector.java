@@ -15,6 +15,12 @@ public class TickDurationCollector {
 
     public static TickDurationCollector forServerImplementation(Plugin plugin) {
         Logger logger = plugin.getLogger();
+        FoliaRegions foliaRegions = FoliaRegions.create(logger);
+        if (foliaRegions != null) {
+            logger.log(Level.FINE, "Using the tick times of the Folia regions.");
+            return new TickDurationCollector(foliaRegions::getTickDurations);
+        }
+
         PaperTickDurationStrategy paperStrategy = new PaperTickDurationStrategy();
 
         if (paperStrategy.getTickDurations() != null) {
