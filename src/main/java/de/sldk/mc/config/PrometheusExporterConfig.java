@@ -12,8 +12,10 @@ import java.util.function.Function;
 
 public class PrometheusExporterConfig {
 
-    public static final PluginConfig<String> HOST = new PluginConfig<>("host", "localhost");
-    public static final PluginConfig<Integer> PORT = new PluginConfig<>("port", 9940);
+    public static final OverridablePluginConfig<String> HOST =
+            new OverridablePluginConfig<>("host", "localhost", Function.identity());
+    public static final OverridablePluginConfig<Integer> PORT =
+            new OverridablePluginConfig<>("port", 9940, PrometheusExporterConfig::parsePort);
     public static final List<MetricConfig> METRICS = Arrays.asList(
             metricConfig("entities_total", true, Entities::new),
             metricConfig("villagers_total", true, Villagers::new),
@@ -44,6 +46,14 @@ public class PrometheusExporterConfig {
 
     private static MetricConfig metricConfig(String key, boolean defaultValue, Function<Plugin, Metric> metricInitializer) {
         return new MetricConfig(key, defaultValue, metricInitializer);
+    }
+
+    private static Integer parsePort(String value) {
+        int port = Integer.parseInt(value);
+        if (port < 0 || port > 65535) {
+            throw new IllegalArgumentException("Port out of range: " + port);
+        }
+        return port;
     }
 
     public void loadDefaultsAndSave() {

@@ -55,6 +55,16 @@ enable_metrics:
 
 [Metrics](#metrics) gives the config key and the default of each metric. A metric that is off by default can have a cost on a large server.
 
+### Host and port from the environment
+
+An environment variable or a system property can set the host and the port. The first value that is set wins. A blank value counts as not set.
+
+| Order | Source               | Host                                  | Port                                  |
+|-------|----------------------|---------------------------------------|---------------------------------------|
+| 1     | Environment variable | `MINECRAFT_PROMETHEUS_EXPORTER_HOST`  | `MINECRAFT_PROMETHEUS_EXPORTER_PORT`  |
+| 2     | System property      | `minecraft.prometheus.exporter.host`  | `minecraft.prometheus.exporter.port`  |
+| 3     | `config.yml`         | `host`                                | `port`                                |
+
 ## Prometheus
 
 Add a job to `scrape_configs`. Use a label to tell servers apart:
@@ -71,16 +81,6 @@ Add a job to `scrape_configs`. Use a label to tell servers apart:
 ```
 
 Each server needs its own port.
-
-### Host and port from the environment
-
-An environment variable or a system property can set the host and the port. The first value that is set wins:
-
-| Order | Source               | Host                                  | Port                                  |
-|-------|----------------------|---------------------------------------|---------------------------------------|
-| 1     | Environment variable | `MINECRAFT_PROMETHEUS_EXPORTER_HOST`  | `MINECRAFT_PROMETHEUS_EXPORTER_PORT`  |
-| 2     | System property      | `minecraft.prometheus.exporter.host`  | `minecraft.prometheus.exporter.port`  |
-| 3     | `config.yml`         | `host`                                | `port`                                |
 
 ## Metrics
 
