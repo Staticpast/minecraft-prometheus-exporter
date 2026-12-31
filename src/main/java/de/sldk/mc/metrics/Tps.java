@@ -1,7 +1,7 @@
 package de.sldk.mc.metrics;
 
 import de.sldk.mc.collectors.TpsCollector;
-import de.sldk.mc.metrics.tick_duration.FoliaRegions;
+import de.sldk.mc.metrics.folia.FoliaRegions;
 import io.prometheus.metrics.core.metrics.Gauge;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
@@ -22,11 +22,12 @@ public class Tps extends Metric {
 
     public Tps(Plugin plugin) {
         super(plugin, TPS);
-        this.foliaRegions = FoliaRegions.create(plugin.getLogger());
+        this.foliaRegions = FoliaRegions.get(plugin.getLogger());
     }
 
     /**
-     * On Folia, the collector runs on the global region. Its TPS is the fallback when no other region has ticked.
+     * On Folia, the collector runs on the global region. Its TPS is the fallback when the other regions give
+     * no values.
      */
     @Override
     public void enable() {

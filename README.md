@@ -104,16 +104,18 @@ An environment variable or a system property can set the host and the port. The 
 | `mc_player_online`             | Online state per player                                              | `player_online`         | off     |
 | `mc_player_statistic`          | Statistics per player                                                | `player_statistic`      | off     |
 
+`last 100 ticks` applies to Paper. [Folia](#folia) uses a time interval.
+
 ### Folia
 
-All metrics run on Folia. Metrics run on the global region scheduler, and villagers are read on their entity schedulers. Two metrics differ:
+All metrics run on Folia. Metrics run on the global region scheduler, and villagers are read on their entity schedulers. These metrics differ:
 
 - `mc_tps` is the mean TPS of all regions over the last 15 seconds. When no region is loaded, it is the TPS of the global region.
-- The `mc_tick_duration_*` metrics use the ticks of all regions over the last 5 seconds. When no region is loaded, they are `NaN`.
+- The `mc_tick_duration_*` metrics use the ticks of all regions over the last 5 seconds. When no region is loaded, they are `NaN`. A tick that is still running counts with its duration so far.
 
 One slow region has a small effect on the mean TPS when there are many regions. `mc_tick_duration_max` shows it.
 
-Folia has no API that lists the regions, so the exporter reads Folia's internals. If a Folia update changes them, the server log has a warning, `mc_tps` is the TPS of the global region and `mc_tick_duration_*` are `NaN`.
+Folia has no API that lists the regions, so the exporter reads Folia's internals. If a Folia update changes them, the server log has one warning, `mc_tps` is the TPS of the global region and `mc_tick_duration_*` are `NaN`.
 
 ### Player metrics
 
